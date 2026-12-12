@@ -1,0 +1,28 @@
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.local
+.env.*.local
+supabase/.temp/
+.seed/
+
+.vercel
+.env*
+!.env.example
+
+# 로컬 모드 데이터
+.local-data/
+
+# 브라우저 OCR 엔진 (scripts/copy-ocr-assets.mjs 가 node_modules 에서 복사)
+/public/ocr/
+
+# 데모 모드 데이터 (빌드 때 scripts/build-demo-data.mjs 가 생성)
+.demo/
+.build-info.json
+
+# Tesseract(Node) 실행 시 생기는 언어 데이터 캐시 (OCR 테스트 부산물)
+/eng.traineddata

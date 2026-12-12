@@ -1,0 +1,16 @@
+node_modules
+.next
+.seed
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+supabase/.temp
+
+.local-data
+
+# 데모 모드 데이터 (빌드 때 scripts/build-demo-data.mjs 가 생성)
+.demo/
+.build-info.json
+
+/eng.traineddata

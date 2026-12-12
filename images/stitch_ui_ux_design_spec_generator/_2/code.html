@@ -1,0 +1,635 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프로젝트 명세서 업로드 및 분석 — Brain Health Management Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E66E2A',
+        'success': '#0E6A5C',
+        'on-success': '#FFFFFF',
+        'success-container': '#C7E6DD',
+        'on-success-container': '#00382F',
+        'warning': '#A04100',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCC',
+        'on-warning-container': '#562000',
+        'light-primary': '#002046',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B365D',
+        'light-on-primary-container': '#D6E3FF',
+        'light-secondary': '#565F70',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D7E0F5',
+        'light-on-secondary-container': '#131C2B',
+        'light-tertiary': '#A04100',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCC',
+        'light-on-tertiary-container': '#562000',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9FD',
+        'light-on-background': '#1A1B1E',
+        'light-surface': '#FAF9FD',
+        'light-surface-dim': '#DAD9DD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F7',
+        'light-surface-container': '#EFEDF1',
+        'light-surface-container-high': '#E9E7EB',
+        'light-surface-container-highest': '#E3E2E6',
+        'light-on-surface': '#1A1B1E',
+        'light-surface-variant': '#E0E2EC',
+        'light-on-surface-variant': '#44474E',
+        'light-outline': '#74777F',
+        'light-outline-variant': '#C4C6CF',
+        'light-inverse-surface': '#2F3033',
+        'light-inverse-on-surface': '#F1F0F4',
+        'light-inverse-primary': '#AEC7F7',
+        'dark-primary': '#AEC7F7',
+        'dark-on-primary': '#143057',
+        'dark-primary-container': '#1B365D',
+        'dark-on-primary-container': '#87A0CD',
+        'dark-secondary': '#BEC7DB',
+        'dark-on-secondary': '#283141',
+        'dark-secondary-container': '#3E4758',
+        'dark-on-secondary-container': '#ACB5CA',
+        'dark-tertiary': '#FFB693',
+        'dark-on-tertiary': '#562000',
+        'dark-tertiary-container': '#5F2400',
+        'dark-on-tertiary-container': '#F87C37',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121316',
+        'dark-on-background': '#E3E2E6',
+        'dark-surface': '#121316',
+        'dark-surface-dim': '#121316',
+        'dark-surface-bright': '#38393C',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1A1B1E',
+        'dark-surface-container': '#1E2022',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343538',
+        'dark-on-surface': '#E3E2E6',
+        'dark-surface-variant': '#44474E',
+        'dark-on-surface-variant': '#C4C6CF',
+        'dark-outline': '#8E9099',
+        'dark-outline-variant': '#44474E',
+        'dark-inverse-surface': '#E3E2E6',
+        'dark-inverse-on-surface': '#2F3033',
+        'dark-inverse-primary': '#465F88',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Sidebar (Matches Dashboard.html Shell Verbatim) -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">BrainHealth</span>
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">시니어 기관용 SaaS</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (IA 8개 메뉴) -->
+        <nav aria-label="주 메뉴" class="flex flex-col gap-gutter-xs">
+          <a href="../dashboard/Dashboard.html" class="flex items-center justify-between px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">대시보드</span>
+            </span>
+          </a>
+
+          <a href="#organizations" class="flex items-center justify-between px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">corporate_fare</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">기관 관리</span>
+            </span>
+          </a>
+
+          <a href="#members" class="flex items-center justify-between px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">회원 관리</span>
+            </span>
+          </a>
+
+          <a href="#assessments" class="flex items-center justify-between px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">측정·평가</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-primary text-light-on-primary tabular-nums">
+              <span class="font-label text-label-md" data-design-text-token="label-md">5</span>
+            </span>
+          </a>
+
+          <a href="#results" class="flex items-center justify-between px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">평가 결과</span>
+            </span>
+          </a>
+
+          <a href="#exercise-plans" class="flex items-center justify-between px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fitness_center</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">맞춤 운동 프로그램</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-warning-container text-on-warning-container tabular-nums">
+              <span class="font-label text-label-md" data-design-text-token="label-md">3</span>
+            </span>
+          </a>
+
+          <a href="#operations" class="flex items-center justify-between px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_available</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">프로그램 운영</span>
+            </span>
+          </a>
+
+          <a href="#analytics" class="flex items-center justify-between px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">성과분석</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Utility & System Settings (Active) -->
+      <div class="p-gutter-lg border-t border-light-outline-variant flex flex-col gap-gutter-md">
+        <a href="#settings" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">시스템 설정</span>
+        </a>
+        <div class="px-3 py-2.5 rounded bg-light-surface-container-low flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">김지현 건강관리 담당자</span>
+          <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">서초구 시니어 브레인케어</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" id="mobile-menu-btn" aria-label="메뉴 열기" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">프로젝트 명세서 업로드 및 분석</h1>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+                <span class="font-label text-label-md" data-design-text-token="label-md">규칙 기반 파싱 완료</span>
+              </span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">시스템 설정 &gt; 평가 기준·추천 규칙·DB 스키마 자동 검증 (외부 생성형 AI 미사용)</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">분석 스키마 JSON</span>
+          </button>
+
+          <button id="apply-db-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">규칙 DB에 반영</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Body -->
+      <main class="flex-1 p-gutter-lg max-w-[1360px] w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Upload Dropzone & Active Spec File Banner -->
+        <section aria-label="명세서 파일 업로드" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+          <div class="lg:col-span-7 border-2 border-dashed border-light-outline-variant rounded-md bg-light-surface-container-low p-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md">
+              <div class="w-11 h-11 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">upload_file</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">프로젝트 개발 명세서 업로드</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Markdown(.md), PDF(.pdf), Word(.docx) 파일을 끌어다 놓거나 선택해 평가 항목과 규칙을 추출합니다.</p>
+              </div>
+            </div>
+            <label class="shrink-0 cursor-pointer inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">파일 선택</span>
+              <input id="spec-file-input" type="file" accept=".md,.pdf,.docx,.txt" class="sr-only">
+            </label>
+          </div>
+
+          <!-- Currently Loaded Document Summary -->
+          <div class="lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">description</span>
+                <span id="loaded-file-name" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Brain_Health_MVP_v1.0.md</span>
+              </div>
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container">
+                <span class="font-label text-label-md" data-design-text-token="label-md">MVP v1.0</span>
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
+              <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">30.8 KB · 675 lines</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">2026.12.12 10:50 분석됨</span>
+            </div>
+            <div class="pt-gutter-xs flex items-center justify-end">
+              <button id="reanalyze-btn" type="button" class="inline-flex items-center gap-gutter-xs text-light-primary hover:underline font-label text-label-lg">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-lg">명세서 다시 분석</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4-Column Extraction Summary KPIs -->
+        <section aria-label="명세서 분석 요약" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">추출된 핵심 모듈</h2>
+              <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">view_module</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-sm">
+              <p class="font-display text-display-lg text-light-on-surface tabular-nums" data-design-text-token="display-lg">8개</p>
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">IA 메뉴 매핑</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">기관·회원·측정·분석·결과·운동·운영·통계</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">측정·평가 항목</h2>
+              <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">assignment</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-sm">
+              <p class="font-display text-display-lg text-light-on-surface tabular-nums" data-design-text-token="display-lg">12종</p>
+              <span class="font-label text-label-md text-light-primary tabular-nums" data-design-text-token="label-md">P0 필수 8종</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">후속 개발 P1 항목 4종 분리 완료</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">DB 테이블 스키마</h2>
+              <span class="material-symbols-outlined text-light-primary text-[20px]" aria-hidden="true">storage</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-sm">
+              <p class="font-display text-display-lg text-light-on-surface tabular-nums" data-design-text-token="display-lg">20개</p>
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">PostgreSQL</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">기관별 테넌트 격리 및 감사로그 포함</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">외부 AI API 호출</h2>
+              <span class="material-symbols-outlined text-light-tertiary text-[20px]" aria-hidden="true">verified_user</span>
+            </header>
+            <div class="flex items-baseline gap-gutter-sm">
+              <p class="font-display text-display-lg text-light-tertiary tabular-nums" data-design-text-token="display-lg">0회</p>
+              <span class="font-label text-label-md text-light-tertiary" data-design-text-token="label-md">비용 0원 정책</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">규칙 엔진 및 통계 수식 기반 연산</p>
+          </article>
+        </section>
+
+        <!-- 2-Column Main Split: Left 7 cols (Parsed Spec Tables) + Right 5 cols (Compliance & Matrix Validation) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left 7 Columns: Tabbed Extracted Requirements -->
+          <section class="xl:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">추출된 명세 구조 및 기준 매핑</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">명세서 본문에서 자동 식별된 평가 프로토콜과 시스템 검수 기준입니다.</p>
+              </div>
+              <div class="flex items-center gap-gutter-xs bg-light-surface-container-low p-1 rounded" role="tablist" aria-label="추출 항목 탭">
+                <button type="button" role="tab" aria-selected="true" data-tab="assessments" class="spec-tab px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">평가 항목 (8)</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="engines" class="spec-tab px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">핵심 엔진 (4)</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="checklist" class="spec-tab px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">검수 기준 (5)</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Tab 1: Assessments Table -->
+            <div id="panel-assessments" class="w-full overflow-x-auto">
+              <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full border border-light-outline-variant rounded overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                      <th scope="col" class="px-gutter-md py-3 text-light-on-surface-variant">
+                        <span class="font-label text-label-md" data-design-text-token="label-md">영역</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-3 text-light-on-surface-variant">
+                        <span class="font-label text-label-md" data-design-text-token="label-md">평가 항목</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-3 text-light-on-surface-variant">
+                        <span class="font-label text-label-md" data-design-text-token="label-md">입력 단위</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-3 text-right text-light-on-surface-variant">
+                        <span class="font-label text-label-md" data-design-text-token="label-md">우선순위</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant">
+                    <tr class="hover:bg-light-surface-container-low">
+                      <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Brain</td>
+                      <td class="px-gutter-md py-3 font-title text-title-md text-light-on-surface">MoCA 또는 CIST</td>
+                      <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface-variant">점</td>
+                      <td class="px-gutter-md py-3 text-right">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">P0</span>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-light-surface-container-low">
+                      <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Muscle</td>
+                      <td class="px-gutter-md py-3 font-title text-title-md text-light-on-surface">악력 / 5회 의자 일어서기(5STS)</td>
+                      <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface-variant">kg / 초</td>
+                      <td class="px-gutter-md py-3 text-right">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">P0</span>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-light-surface-container-low">
+                      <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Mobility</td>
+                      <td class="px-gutter-md py-3 font-title text-title-md text-light-on-surface">4m 일반 보행속도 / TUG</td>
+                      <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface-variant">m/s / 초</td>
+                      <td class="px-gutter-md py-3 text-right">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">P0</span>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-light-surface-container-low">
+                      <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Balance</td>
+                      <td class="px-gutter-md py-3 font-title text-title-md text-light-on-surface">SPPB 균형검사</td>
+                      <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface-variant">초, 점</td>
+                      <td class="px-gutter-md py-3 text-right">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">P0</span>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-light-surface-container-low">
+                      <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Motor-Cognitive</td>
+                      <td class="px-gutter-md py-3 font-title text-title-md text-light-on-surface">이중과제 보행 및 DTC</td>
+                      <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface-variant">m/s, %</td>
+                      <td class="px-gutter-md py-3 text-right">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">P0</span>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-light-surface-container-low">
+                      <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Brain / Aerobic</td>
+                      <td class="px-gutter-md py-3 font-title text-title-md text-light-on-surface">Stroop Test / 2분 제자리 걷기</td>
+                      <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface-variant">초, 회</td>
+                      <td class="px-gutter-md py-3 text-right">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-md">P1</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tab 2: Core Engines (Hidden initially) -->
+            <div id="panel-engines" hidden class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Assessment Engine</span>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">표준화된 평가 원자료 검증, 결측값(미실시) 처리 및 AWGS·인지 규준 비교</p>
+              </div>
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Recommendation Engine</span>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">90종 운동 콘텐츠 DB 기반 안전성 필터링 및 TYPE A~D 맞춤 매칭</p>
+              </div>
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Outcome Engine</span>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">대응표본 Cohen&#39;s dz, Paired t-test, 95% CI 및 MDC·MCID 변화 분석</p>
+              </div>
+              <div class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Reporting Engine</span>
+                <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">비진단 안내가 포함된 개인별 A4 결과지 및 기관 성과보고서 PDF 생성</p>
+              </div>
+            </div>
+
+            <!-- Tab 3: Verification Checklist (Hidden initially) -->
+            <div id="panel-checklist" hidden class="flex flex-col divide-y divide-light-outline-variant border border-light-outline-variant rounded">
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-md text-light-on-surface">타 기관 회원정보 접근 제한 (테넌트 격리)</span>
+                <span class="font-label text-label-md text-success">검증 규칙 연결</span>
+              </div>
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-md text-light-on-surface">평가 누락 또는 위험 조건 시 운동 추천 보류</span>
+                <span class="font-label text-label-md text-success">검증 규칙 연결</span>
+              </div>
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-md text-light-on-surface">Motor·Cognitive DTC 수식 및 분모 0 방어</span>
+                <span class="font-label text-label-md text-success">검증 규칙 연결</span>
+              </div>
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-md text-light-on-surface">사전·사후 대응표본 Effect Size(dz) 통계 일치</span>
+                <span class="font-label text-label-md text-success">검증 규칙 연결</span>
+              </div>
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+                <span class="font-body text-body-md text-light-on-surface">외부 생성형 AI API 없이 핵심 기능 100% 작동</span>
+                <span class="font-label text-label-md text-light-tertiary">정책 준수 필수</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right 5 Columns: Compliance & Recommendation Rule Validation -->
+          <section class="xl:col-span-5 flex flex-col gap-gutter-lg">
+
+            <!-- Compliance Alert Card (Orange Accent) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">비진단·규제 원칙 검증</h2>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">명세서 16장 기준 UI 및 분석 엔진 제약조건 점검 결과입니다.</p>
+                </div>
+                <span class="material-symbols-outlined text-light-tertiary text-[22px]" aria-hidden="true">rule</span>
+              </header>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="p-gutter-md rounded bg-warning-container text-on-warning-container flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">health_and_safety</span>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-title text-title-md" data-design-text-token="title-md">비진단 건강증진 서비스 원칙 준수</span>
+                    <p class="font-body text-body-md" data-design-text-token="body-md">치매 진단 및 근감소증 확진 문구, 미검증 100점 통합 점수, 레이더 차트를 결과지 및 대시보드에서 제외하도록 설정되었습니다.</p>
+                  </div>
+                </div>
+
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">운동 콘텐츠 초기 DB 목표</span>
+                  <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">총 90종 (5대 분류)</span>
+                </div>
+
+                <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">평가 누락 시 분류 처리</span>
+                  <span class="font-mono text-mono-md text-light-tertiary" data-design-text-token="mono-md">TYPE 분류 보류 (ANL-009)</span>
+                </div>
+              </div>
+
+              <footer class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+                <span id="sync-status-text" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">전문가 승인 대기 규칙 2건 포함</span>
+                <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-gutter-xs text-light-primary hover:underline font-label text-label-lg">
+                  <span data-design-text-token="label-lg">대시보드에서 확인</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                </a>
+              </footer>
+            </article>
+
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.spec-tab');
+      var panels = {
+        assessments: document.getElementById('panel-assessments'),
+        engines: document.getElementById('panel-engines'),
+        checklist: document.getElementById('panel-checklist')
+      };
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-tab');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-light-primary', 'text-light-on-primary');
+            t.classList.add('text-light-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.remove('text-light-on-surface-variant');
+          tab.classList.add('bg-light-primary', 'text-light-on-primary');
+
+          Object.keys(panels).forEach(function (key) {
+            if (key === target) {
+              panels[key].removeAttribute('hidden');
+            } else {
+              panels[key].setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      var fileInput = document.getElementById('spec-file-input');
+      var fileNameEl = document.getElementById('loaded-file-name');
+      if (fileInput && fileNameEl) {
+        fileInput.addEventListener('change', function (e) {
+          if (e.target.files && e.target.files.length > 0) {
+            fileNameEl.textContent = e.target.files[0].name;
+          }
+        });
+      }
+
+      var applyBtn = document.getElementById('apply-db-btn');
+      var syncText = document.getElementById('sync-status-text');
+      if (applyBtn && syncText) {
+        applyBtn.addEventListener('click', function () {
+          syncText.textContent = '평가 기준·추천 규칙 DB 반영 완료 (2026.12.12)';
+          syncText.classList.remove('text-light-on-surface-variant');
+          syncText.classList.add('text-success');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
