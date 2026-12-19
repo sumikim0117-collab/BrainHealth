@@ -9,12 +9,12 @@ type StaffRow = { user_id: string; role: "org_admin" | "staff"; active: boolean;
 export default async function OrganizationPage() {
   const ctx = await requireOrgAdmin();
   const org = ctx.org;
-  const { data } = await ctx.supabase
-    .from("memberships")
-    .select("user_id, role, active, users(name, email, active)")
-    .eq("organization_id", org.id)
-    .order("created_at");
+  const [{ data }, { data: extra }] = await Promise.all([
+    ctx.supabase.from("memberships").select("user_id, role, active, users(name, email, active)").eq("organization_id", org.id).order("created_at"),
+    ctx.supabase.from("organizations").select("contact_name").eq("id", org.id).maybeSingle(),
+  ]);
   const staff = (data ?? []) as unknown as StaffRow[];
+  const contactName = (extra as { contact_name: string | null } | null)?.contact_name ?? "";
 
   return (
     <>
@@ -33,6 +33,9 @@ export default async function OrganizationPage() {
                   </option>
                 ))}
               </select>
+            </Field>
+            <Field label="기관 담당자 성명">
+              <input name="contact_name" defaultValue={contactName} className="input" />
             </Field>
             <Field label="주소">
               <input name="address" defaultValue={org.address ?? ""} className="input" />

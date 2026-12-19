@@ -20,6 +20,7 @@ export async function updateOrgAction(_: ActionState, fd: FormData): Promise<Act
     .object({
       name: z.string().trim().min(2, "기관명을 입력하세요.").max(200),
       org_type: z.enum(["senior_welfare", "public_health", "day_care", "health_promotion", "other"]),
+      contact_name: optStr(100),
       address: optStr(300),
       phone: optStr(50),
     })
@@ -27,7 +28,7 @@ export async function updateOrgAction(_: ActionState, fd: FormData): Promise<Act
   if (!p.success) return { error: firstError(p.error) };
   const { error } = await ctx.supabase
     .from("organizations")
-    .update({ ...p.data, address: p.data.address ?? null, phone: p.data.phone ?? null })
+    .update({ ...p.data, contact_name: p.data.contact_name ?? null, address: p.data.address ?? null, phone: p.data.phone ?? null })
     .eq("id", ctx.org.id);
   if (error) return { error: `저장하지 못했습니다: ${error.message}` };
   revalidatePath("/organization");

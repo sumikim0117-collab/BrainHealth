@@ -35,6 +35,7 @@ export async function setOrgStatusAction(orgId: string, _: ActionState, fd: Form
 const orgSchema = z.object({
   name: z.string().trim().min(2, "기관명을 입력하세요.").max(200),
   org_type: z.enum(["senior_welfare", "public_health", "day_care", "health_promotion", "other"], { errorMap: () => ({ message: "기관 유형을 선택하세요." }) }),
+  contact_name: optStr(100),
   address: optStr(300),
   phone: optStr(50),
 });
@@ -47,6 +48,7 @@ export async function createOrgAction(_: ActionState, fd: FormData): Promise<Act
   if (!p.success) return { error: firstError(p.error) };
   const { error } = await ctx.supabase.from("organizations").insert({
     ...p.data,
+    contact_name: p.data.contact_name ?? null,
     address: p.data.address ?? null,
     phone: p.data.phone ?? null,
     status: "approved",
@@ -67,7 +69,7 @@ export async function updateOrgInfoAction(orgId: string, _: ActionState, fd: For
   if (!p.success) return { error: firstError(p.error) };
   const { error } = await ctx.supabase
     .from("organizations")
-    .update({ ...p.data, address: p.data.address ?? null, phone: p.data.phone ?? null })
+    .update({ ...p.data, contact_name: p.data.contact_name ?? null, address: p.data.address ?? null, phone: p.data.phone ?? null })
     .eq("id", orgId);
   if (error) return { error: `저장하지 못했습니다: ${error.message}` };
   revalidatePath("/admin/organizations");

@@ -126,7 +126,7 @@ async function init(): Promise<StoreData> {
 
 /**
  * 이전에 만든 저장소 파일을 새 스키마에 맞춘다 (마이그레이션과 같은 처리).
- * - 새 테이블 추가
+ * - 새 테이블·컬럼 추가
  * - memberships: 기존 기관 사용자의 소속을 옮긴다 (20261219000005_memberships.sql)
  */
 function upgrade(data: StoreData): boolean {
@@ -136,6 +136,15 @@ function upgrade(data: StoreData): boolean {
     if (!data.tables[t]) {
       data.tables[t] = [];
       changed = true;
+    }
+    // 새로 추가된 컬럼 (예: organizations.contact_name) 은 NULL 로 채운다
+    for (const c of schema[t].columns) {
+      for (const r of data.tables[t]) {
+        if (!(c.name in r)) {
+          r[c.name] = null;
+          changed = true;
+        }
+      }
     }
   }
   if (data.tables.memberships.length === 0) {

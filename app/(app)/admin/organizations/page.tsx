@@ -5,7 +5,7 @@ import { requireSystemAdmin } from "@/lib/auth/context";
 import { ORG_STATUS_LABELS, ORG_TYPE_LABELS, ROLE_LABELS, fmtDate } from "@/lib/labels";
 import { createOrgAction, deleteOrgAction, setOrgStatusAction, updateOrgInfoAction } from "../actions";
 
-type Org = { id: string; name: string; org_type: string; address: string | null; phone: string | null; status: string; created_at: string; approved_at: string | null };
+type Org = { id: string; name: string; org_type: string; contact_name: string | null; address: string | null; phone: string | null; status: string; created_at: string; approved_at: string | null };
 type Mem = { organization_id: string; role: "org_admin" | "staff"; active: boolean; users: { name: string; email: string | null } | null };
 
 function OrgFields({ org }: { org?: Org }) {
@@ -23,6 +23,9 @@ function OrgFields({ org }: { org?: Org }) {
           ))}
         </select>
       </Field>
+      <Field label="기관 담당자 성명">
+        <input name="contact_name" defaultValue={org?.contact_name ?? ""} className="input" />
+      </Field>
       <Field label="주소">
         <input name="address" defaultValue={org?.address ?? ""} className="input" />
       </Field>
@@ -37,7 +40,7 @@ function OrgFields({ org }: { org?: Org }) {
 export default async function AdminOrganizationsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const ctx = await requireSystemAdmin();
   const { status = "" } = await searchParams;
-  let q = ctx.supabase.from("organizations").select("id, name, org_type, address, phone, status, created_at, approved_at").order("created_at", { ascending: false });
+  let q = ctx.supabase.from("organizations").select("id, name, org_type, contact_name, address, phone, status, created_at, approved_at").order("created_at", { ascending: false });
   if (status) q = q.eq("status", status);
   const [{ data: orgRows }, { data: memRows }, { count: pendingCount }] = await Promise.all([
     q,
@@ -97,6 +100,7 @@ export default async function AdminOrganizationsPage({ searchParams }: { searchP
                     <tr key={o.id} className="align-top">
                       <td className="min-w-56">
                         <p className="font-medium">{o.name}</p>
+                        {o.contact_name && <p className="text-xs text-slate-700">담당자 {o.contact_name}</p>}
                         <p className="text-xs text-slate-500">
                           {o.address ?? ""} {o.phone ?? ""}
                         </p>

@@ -61,6 +61,7 @@ DB 없이 Vercel에 올려 화면을 둘러볼 수 있게 합니다. Vercel **Pr
    4. `supabase/migrations/20261205000004_grants.sql`: 로그인 사용자·서버 키의 테이블 권한 (없으면 `permission denied for table` 오류)
    5. `supabase/migrations/20261219000005_memberships.sql`: 강사 직접 가입(이메일·카카오), 한 강사의 여러 기관 소속(`memberships`), 기관 전환
    6. `supabase/migrations/20261219000006_org_admin_crud.sql`: 시스템 관리자의 기관 등록·삭제 (데이터가 있는 기관은 삭제 거부)
+   7. `supabase/migrations/20261219000007_org_contact_name.sql`: 기관 담당자 성명 (`organizations.contact_name`)
 
    Supabase CLI를 쓴다면 `supabase link --project-ref <ref>` 후 `supabase db push`로 한 번에 적용해도 됩니다.
 3. **Authentication > URL Configuration**에서 Site URL을 앱 주소로 설정합니다 (로컬 `http://localhost:3000`, 배포 후 Vercel 주소). 로컬과 배포 주소를 함께 쓰려면 **Redirect URLs**에 `http://localhost:3000/**`와 배포 주소 `/**`를 추가합니다 (카카오 로그인 후 돌아오는 `/auth/callback`).

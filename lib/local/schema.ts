@@ -58,6 +58,16 @@ export function getSchema(): Record<string, Table> {
     }
     tables[m[1]] = { name: m[1], pk, columns };
   }
+  // alter table public.t add column col type ... (이후 마이그레이션의 컬럼 추가)
+  const extra = ["20261219000007_org_contact_name.sql"].map(readSql).join("\n");
+  for (const m of extra.matchAll(/alter table public\.(\w+) add column (\w+) ([a-z]+(?:\[\])?)([^;]*);/gi)) {
+    const t = tables[m[1]];
+    if (!t || t.columns.some((c) => c.name === m[2])) continue;
+    const col: Column = { name: m[2], isArray: m[3].endsWith("[]"), isJson: m[3] === "jsonb", identity: false };
+    const d = m[4].match(/\bdefault\s+('(?:[^']|'')*'(?:::\w+)?|[^\s,]+)/i);
+    if (d) col.default = d[1];
+    t.columns.push(col);
+  }
   // alter table ... add constraint ... foreign key (col) references public.t(col)
   for (const m of sql.matchAll(/alter table public\.(\w+)\s+add constraint \w+ foreign key \((\w+)\) references public\.(\w+)\((\w+)\)/g)) {
     const col = tables[m[1]]?.columns.find((c) => c.name === m[2]);
