@@ -57,6 +57,7 @@ DB 없이 Vercel에 올려 화면을 둘러볼 수 있게 합니다. Vercel **Pr
    1. `supabase/migrations/20261205000001_init_schema.sql`: 테이블 20개
    2. `supabase/migrations/20261205000002_security.sql`: RLS 정책, 감사 로그 트리거, 가입 트리거, Storage 버킷
    3. `supabase/migrations/20261205000003_master_data.sql`: 평가 항목, 참고 기준, 운동 42종, 추천 규칙 (모두 **초안(draft)**)
+   4. `supabase/migrations/20261205000004_grants.sql`: 로그인 사용자·서버 키의 테이블 권한 (없으면 `permission denied for table` 오류)
 
    Supabase CLI를 쓴다면 `supabase link --project-ref <ref>` 후 `supabase db push`로 한 번에 적용해도 됩니다.
 3. **Authentication > URL Configuration**에서 Site URL을 앱 주소로 설정합니다 (로컬 `http://localhost:3000`, 배포 후 Vercel 주소).
