@@ -68,7 +68,7 @@ export default async function IndividualReportPage({ params }: { params: Promise
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">담당자</dt>
+              <dt className="text-xs text-slate-500">담당강사</dt>
               <dd>{d.assessorName ?? "—"}</dd>
             </div>
           </dl>

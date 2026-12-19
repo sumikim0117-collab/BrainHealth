@@ -60,7 +60,7 @@ export function MemberFields({
       <Field label="프로그램 (메모)">
         <input name="program_label" defaultValue={m?.program_label ?? ""} className="input" />
       </Field>
-      <Field label="담당자">
+      <Field label="담당강사">
         <select name="staff_id" defaultValue={m?.staff_id ?? ""} className="input">
           <option value="">지정 안 함</option>
           {staff.map((s) => (

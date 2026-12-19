@@ -123,7 +123,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
             <dd>{fmtDate(member.registered_at)}</dd>
             <dt className="text-slate-500">프로그램</dt>
             <dd>{member.program_label ?? "—"}</dd>
-            <dt className="text-slate-500">담당자</dt>
+            <dt className="text-slate-500">담당강사</dt>
             <dd>{(staffRes.data as { name: string } | null)?.name ?? "—"}</dd>
           </dl>
         </Card>

@@ -64,7 +64,7 @@ export default async function ProgramsPage() {
                 <input name="end_date" type="date" required className="input" />
               </Field>
             </div>
-            <Field label="담당자">
+            <Field label="담당강사">
               <select name="staff_id" defaultValue={ctx.userId} className="input">
                 {staff.map((s) => (
                   <option key={s.id} value={s.id}>

@@ -38,7 +38,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader title="계정·소속 관리" description="강사가 직접 가입하면 이곳에서 파견 기관을 배정합니다. 한 강사를 여러 기관에 배정할 수 있습니다." />
+      <PageHeader title="계정·소속 관리" description="담당강사가 직접 가입하면 이곳에서 파견 기관과 권한(담당강사·기관관리자)을 배정합니다. 한 사람을 여러 기관에 배정할 수 있습니다." />
       <Card>
         <form className="mb-4 flex flex-wrap gap-2">
           <input name="q" defaultValue={q} placeholder="이름·이메일 검색" className="input !w-56" />

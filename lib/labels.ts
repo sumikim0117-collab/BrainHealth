@@ -15,8 +15,8 @@ export const ORG_STATUS_LABELS: Record<string, string> = {
 
 export const ROLE_LABELS: Record<string, string> = {
   system_admin: "시스템 관리자",
-  org_admin: "기관 관리자",
-  staff: "기관 담당자",
+  org_admin: "기관관리자",
+  staff: "담당강사",
 };
 
 export const MEMBER_STATUS_LABELS: Record<string, string> = {

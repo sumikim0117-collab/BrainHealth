@@ -22,7 +22,7 @@ const ORG_ADMIN_NAV: NavItem[] = [
   { href: "/audit", label: "접근 기록", icon: "history" },
 ];
 const SYSTEM_NAV: NavItem[] = [
-  { href: "/admin/organizations", label: "기관 승인", icon: "building" },
+  { href: "/admin/organizations", label: "기관 관리", icon: "building" },
   { href: "/admin/users", label: "계정·소속 관리", icon: "users" },
   { href: "/admin/standards", label: "평가 기준 DB", icon: "database" },
   { href: "/admin/exercises", label: "운동 콘텐츠 DB", icon: "book" },

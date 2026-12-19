@@ -38,8 +38,8 @@ export function localDemoPassword() {
 }
 export const LOCAL_ACCOUNTS = [
   { email: LOCAL_SYSADMIN_EMAIL, role: "시스템 관리자" },
-  { email: DEMO_ADMIN_EMAIL, role: "기관 관리자" },
-  { email: DEMO_STAFF_EMAIL, role: "담당자" },
+  { email: DEMO_ADMIN_EMAIL, role: "기관관리자" },
+  { email: DEMO_STAFF_EMAIL, role: "담당강사" },
 ];
 
 const g = globalThis as unknown as { __bhLocal?: { data: StoreData; batch: number } | null; __bhLocalInit?: Promise<StoreData> };

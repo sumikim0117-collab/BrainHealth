@@ -60,6 +60,7 @@ DB 없이 Vercel에 올려 화면을 둘러볼 수 있게 합니다. Vercel **Pr
    3. `supabase/migrations/20261205000003_master_data.sql`: 평가 항목, 참고 기준, 운동 42종, 추천 규칙 (모두 **초안(draft)**)
    4. `supabase/migrations/20261205000004_grants.sql`: 로그인 사용자·서버 키의 테이블 권한 (없으면 `permission denied for table` 오류)
    5. `supabase/migrations/20261219000005_memberships.sql`: 강사 직접 가입(이메일·카카오), 한 강사의 여러 기관 소속(`memberships`), 기관 전환
+   6. `supabase/migrations/20261219000006_org_admin_crud.sql`: 시스템 관리자의 기관 등록·삭제 (데이터가 있는 기관은 삭제 거부)
 
    Supabase CLI를 쓴다면 `supabase link --project-ref <ref>` 후 `supabase db push`로 한 번에 적용해도 됩니다.
 3. **Authentication > URL Configuration**에서 Site URL을 앱 주소로 설정합니다 (로컬 `http://localhost:3000`, 배포 후 Vercel 주소). 로컬과 배포 주소를 함께 쓰려면 **Redirect URLs**에 `http://localhost:3000/**`와 배포 주소 `/**`를 추가합니다 (카카오 로그인 후 돌아오는 `/auth/callback`).
@@ -123,8 +124,9 @@ npm run seed:demo
 
 ## 3. 사용 흐름
 
-1. 기관 담당자가 `/signup`에서 **기관 가입 신청** → 시스템 관리자가 `/admin/organizations`에서 승인
-2. 강사가 `/signup/instructor`에서 **카카오 또는 이메일로 가입** → 시스템 관리자가 `/admin/users`에서 파견 기관과 권한(기관 담당자·기관 관리자)을 배정
+1. 기관: 시스템 관리자가 `/admin/organizations`(기관 관리)에서 **직접 등록·수정·삭제**하거나, 기관이 `/signup`에서 **기관 가입 신청** → 시스템 관리자가 승인
+   - 회원·평가 등 데이터가 있는 기관은 삭제되지 않습니다 (이용 중지로 처리). 삭제하면 배정된 소속도 함께 해제됩니다.
+2. 강사가 `/signup/instructor`에서 **카카오 또는 이메일로 가입** → 시스템 관리자가 `/admin/users`에서 파견 기관과 권한(담당강사·기관관리자)을 배정
    - 한 강사를 여러 기관에 배정할 수 있습니다. 강사는 사이드바의 기관 선택으로 작업 기관을 바꾸며, 화면에는 지금 기관의 데이터만 보입니다.
    - 비밀번호 찾기 기능은 없습니다. 시스템 관리자가 `/admin/users`에서 새 비밀번호를 입력하거나 임시 비밀번호를 만들어 초기화합니다 (이메일 가입 계정만).
    - 계정 비활성화, 소속 해제·권한 변경도 시스템 관리자만 합니다. 기관 관리자는 `/organization`에서 소속 강사 목록만 봅니다.
@@ -188,7 +190,7 @@ PDF 테스트 결과물을 눈으로 확인하려면 `PDF_OUT` 환경변수에 �
 ```
 app/(auth)        로그인·기관 가입
 app/(app)         기관 화면 (회원, 평가, 운동 계획, 프로그램, 통계, 결과지, 기관 설정, 감사 로그)
-app/(app)/admin   시스템 관리자 (기관 승인, 기준, 운동, 추천 규칙)
+app/(app)/admin   시스템 관리자 (기관 관리, 계정·소속 관리, 기준, 운동, 추천 규칙)
 app/api           PDF·통계(JSON/CSV) 다운로드
 lib/engines       채점, 분석, 추천, 통계, 프로토콜 비교
 lib/data          DB 조회·저장 (서버 전용)

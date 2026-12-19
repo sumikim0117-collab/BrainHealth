@@ -32,6 +32,60 @@ export async function setOrgStatusAction(orgId: string, _: ActionState, fd: Form
   return { ok: "기관 상태를 변경했습니다." };
 }
 
+const orgSchema = z.object({
+  name: z.string().trim().min(2, "기관명을 입력하세요.").max(200),
+  org_type: z.enum(["senior_welfare", "public_health", "day_care", "health_promotion", "other"], { errorMap: () => ({ message: "기관 유형을 선택하세요." }) }),
+  address: optStr(300),
+  phone: optStr(50),
+});
+
+/** 시스템 관리자가 기관을 직접 등록한다 (강사 배정용, 바로 '승인' 상태) */
+export async function createOrgAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await sysAdmin();
+  if (!ctx) return { error: "시스템 관리자만 처리할 수 있습니다." };
+  const p = orgSchema.safeParse(Object.fromEntries(fd));
+  if (!p.success) return { error: firstError(p.error) };
+  const { error } = await ctx.supabase.from("organizations").insert({
+    ...p.data,
+    address: p.data.address ?? null,
+    phone: p.data.phone ?? null,
+    status: "approved",
+    approved_at: new Date().toISOString(),
+    approved_by: ctx.userId,
+  });
+  if (error) return { error: `등록하지 못했습니다: ${error.message}` };
+  revalidatePath("/admin/organizations");
+  revalidatePath("/admin/users");
+  return { ok: `${p.data.name}을(를) 등록했습니다. 계정·소속 관리에서 담당강사를 배정하세요.` };
+}
+
+/** 기관 정보 수정 (이름·유형·주소·연락처) */
+export async function updateOrgInfoAction(orgId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await sysAdmin();
+  if (!ctx) return { error: "시스템 관리자만 처리할 수 있습니다." };
+  const p = orgSchema.safeParse(Object.fromEntries(fd));
+  if (!p.success) return { error: firstError(p.error) };
+  const { error } = await ctx.supabase
+    .from("organizations")
+    .update({ ...p.data, address: p.data.address ?? null, phone: p.data.phone ?? null })
+    .eq("id", orgId);
+  if (error) return { error: `저장하지 못했습니다: ${error.message}` };
+  revalidatePath("/admin/organizations");
+  revalidatePath("/admin/users");
+  return { ok: "기관 정보를 저장했습니다." };
+}
+
+/** 기관 삭제: 소속은 함께 해제하고, 회원 등 기관 데이터가 있으면 거부한다 (DB 함수) */
+export async function deleteOrgAction(orgId: string, _: ActionState): Promise<ActionState> {
+  const ctx = await sysAdmin();
+  if (!ctx) return { error: "시스템 관리자만 처리할 수 있습니다." };
+  const { error } = await ctx.supabase.rpc("delete_organization", { p_org: orgId });
+  if (error) return { error: error.message };
+  revalidatePath("/admin/organizations");
+  revalidatePath("/admin/users");
+  return { ok: "기관을 삭제했습니다." };
+}
+
 const approval = z.enum(["draft", "approved", "retired"]);
 
 const standardSchema = z.object({

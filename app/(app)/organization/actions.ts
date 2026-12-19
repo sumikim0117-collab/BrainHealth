@@ -15,7 +15,7 @@ async function orgAdmin() {
 /** ORG-006 */
 export async function updateOrgAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await orgAdmin();
-  if (!ctx) return { error: "기관 관리자만 수정할 수 있습니다." };
+  if (!ctx) return { error: "기관관리자만 수정할 수 있습니다." };
   const p = z
     .object({
       name: z.string().trim().min(2, "기관명을 입력하세요.").max(200),
@@ -37,7 +37,7 @@ export async function updateOrgAction(_: ActionState, fd: FormData): Promise<Act
 /** RPT-007: 결과지에 쓸 기관 로고 (PNG, 1MB 이하) */
 export async function uploadLogoAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await orgAdmin();
-  if (!ctx) return { error: "기관 관리자만 변경할 수 있습니다." };
+  if (!ctx) return { error: "기관관리자만 변경할 수 있습니다." };
   const file = fd.get("logo");
   if (!(file instanceof File) || file.size === 0) return { error: "파일을 선택하세요." };
   if (file.size > 1024 * 1024) return { error: "1MB 이하 파일만 올릴 수 있습니다." };

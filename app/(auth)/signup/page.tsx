@@ -29,7 +29,7 @@ export default function SignupPage() {
           <input name="org_phone" className="input" />
         </Field>
         <hr className="border-slate-200" />
-        <Field label="기관 관리자 이름">
+        <Field label="기관관리자 이름">
           <input name="user_name" required className="input" />
         </Field>
         <Field label="이메일 (로그인 ID)">

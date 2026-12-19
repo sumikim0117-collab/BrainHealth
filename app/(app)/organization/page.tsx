@@ -52,12 +52,12 @@ export default async function OrganizationPage() {
 
       </div>
 
-      <Card title={`소속 강사·관리자 (${staff.length})`} className="mt-4">
+      <Card title={`소속 담당강사·기관관리자 (${staff.length})`} className="mt-4">
         <p className="mb-3 text-sm text-slate-500">
           강사는 직접 회원가입(이메일·카카오)하고, 시스템 관리자가 기관에 배정합니다. 배정·권한 변경·비밀번호 초기화는 시스템 관리자에게 요청하세요.
         </p>
         {staff.length === 0 ? (
-          <Empty>배정된 강사가 없습니다.</Empty>
+          <Empty>배정된 담당강사가 없습니다.</Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="tbl">

@@ -5,7 +5,7 @@ import "server-only";
  *  - from(): select(관계 임베딩·count 포함)/insert/update/upsert/delete, eq·neq·in·gt·gte·lt·lte·is·not·or·ilike,
  *            order·limit·single·maybeSingle
  *  - RLS 정책 (supabase/migrations/20261205000002_security.sql 와 같은 규칙), 유니크 제약, 감사로그·가입 트리거
- *  - rpc("log_access", "switch_organization"), storage(org-assets) upload/download
+ *  - rpc("log_access", "switch_organization", "delete_organization"), storage(org-assets) upload/download
  *  - auth: signInWithPassword, signUp, signOut, getUser, admin.createUser/deleteUser/listUsers/updateUserById (쿠키 세션)
  *    카카오 로그인(signInWithOAuth)은 지원하지 않는다
  */
@@ -142,7 +142,7 @@ function canUpdateCheck(p: Perm, t: string, r: Row): boolean {
 function canInsert(db: StoreData, p: Perm, t: string, r: Row): boolean {
   if (p.admin) return true;
   if (!p.uid) return false;
-  if (t === "memberships") return p.isSys;
+  if (t === "memberships" || t === "organizations") return p.isSys;
   if (ORG_INSERT.includes(t)) return inOrg(p, r);
   if (t === "health_profiles" || t === "assessment_sessions") return inOrg(p, r) && hasSensitiveConsent(db, r.member_id);
   if (MASTER.includes(t)) return p.isSys;
@@ -711,6 +711,25 @@ function makeClient(auth: Auth, cookies?: CookieJar) {
         u.role = m.role;
         u.updated_at = nowIso();
         audit(db, auth, "update", "users", old, u);
+        persist();
+        return { data: null, error: null };
+      }
+      if (fn === "delete_organization") {
+        const db = await getStore();
+        if (!perm(db, auth).isSys) return { data: null, error: err("시스템 관리자만 기관을 삭제할 수 있습니다", "P0001") };
+        const org = db.tables.organizations.find((o) => o.id === args.p_org);
+        if (!org) return { data: null, error: err("기관을 찾을 수 없습니다", "P0001") };
+        // 기관 데이터가 있으면 삭제하지 않는다 (DB에서는 외래키 위반)
+        if (ORG_DATA.some((t) => db.tables[t].some((r) => r.organization_id === org.id))) {
+          return { data: null, error: err("회원·평가·프로그램 등 데이터가 있는 기관은 삭제할 수 없습니다. 이용 중지로 바꾸세요.", "P0001") };
+        }
+        const mems = db.tables.memberships.filter((m) => m.organization_id === org.id);
+        db.tables.memberships = db.tables.memberships.filter((m) => m.organization_id !== org.id);
+        for (const m of mems) audit(db, auth, "delete", "memberships", m, null);
+        afterWrite(db, "memberships", mems);
+        for (const u of db.tables.users) if (u.organization_id === org.id && u.role !== "system_admin") u.organization_id = null;
+        db.tables.organizations = db.tables.organizations.filter((o) => o !== org);
+        audit(db, auth, "delete", "organizations", org, null);
         persist();
         return { data: null, error: null };
       }

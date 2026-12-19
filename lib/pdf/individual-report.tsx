@@ -30,7 +30,7 @@ export function IndividualReportPdf({ d, logo }: { d: Data; logo: Buffer | null 
             ["평가일", `${fmtDate(session.assessed_at)} (${SESSION_TYPE_LABELS[session.session_type]})`],
             ["교육연수", member.education_years != null ? `${member.education_years}년` : "—"],
             ["신장·체중", `${member.height_cm ?? "—"} cm · ${member.weight_kg ?? "—"} kg`],
-            ["담당자", d.assessorName ?? "—"],
+            ["담당강사", d.assessorName ?? "—"],
             ["기관", d.org.name],
           ].map(([l, v]) => (
             <View key={l} style={s.infoCell}>
