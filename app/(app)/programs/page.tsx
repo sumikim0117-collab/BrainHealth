@@ -10,7 +10,7 @@ export default async function ProgramsPage() {
   const ctx = await requireOrgUser();
   const [{ data: programs }, staff] = await Promise.all([
     ctx.supabase.from("programs").select("id, name, start_date, end_date, status, program_members(count)").order("start_date", { ascending: false }),
-    getOrgStaff(ctx.supabase),
+    getOrgStaff(ctx.supabase, ctx.org.id),
   ]);
   const today = new Date().toISOString().slice(0, 10);
 

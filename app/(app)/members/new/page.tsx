@@ -7,7 +7,7 @@ import { HealthFields, MemberFields } from "../fields";
 
 export default async function NewMemberPage() {
   const ctx = await requireOrgUser();
-  const staff = await getOrgStaff(ctx.supabase);
+  const staff = await getOrgStaff(ctx.supabase, ctx.org.id);
   return (
     <>
       <PageHeader title="회원 등록" back={{ href: "/members", label: "회원 목록" }} />

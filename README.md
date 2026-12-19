@@ -36,6 +36,7 @@ npm run dev        # http://localhost:3000
   - 시스템 관리자 `admin@local.test`
   - 기관 관리자 `demo-admin@example.com`
   - 담당자 `demo-staff@example.com`
+- 강사 가입(`/signup/instructor`)은 이메일로만 됩니다 (카카오 로그인은 Supabase 연동 후 사용).
 - 기관 가입 신청도 이메일 인증 없이 바로 됩니다 (승인은 시스템 관리자 계정으로).
 - 구현: `lib/local/`가 Supabase 클라이언트를 대신합니다 (쿼리, RLS 정책, 유니크 제약, 감사로그·가입 트리거, 로고 파일 저장). `lib/supabase/server.ts`, `lib/supabase/admin.ts`, `middleware.ts`가 `LOCAL_MODE`일 때 이쪽으로 연결합니다.
 - 초기화: dev 서버를 끄고 `.local-data` 폴더를 지운 뒤 다시 실행합니다.
@@ -58,10 +59,22 @@ DB 없이 Vercel에 올려 화면을 둘러볼 수 있게 합니다. Vercel **Pr
    2. `supabase/migrations/20261205000002_security.sql`: RLS 정책, 감사 로그 트리거, 가입 트리거, Storage 버킷
    3. `supabase/migrations/20261205000003_master_data.sql`: 평가 항목, 참고 기준, 운동 42종, 추천 규칙 (모두 **초안(draft)**)
    4. `supabase/migrations/20261205000004_grants.sql`: 로그인 사용자·서버 키의 테이블 권한 (없으면 `permission denied for table` 오류)
+   5. `supabase/migrations/20261219000005_memberships.sql`: 강사 직접 가입(이메일·카카오), 한 강사의 여러 기관 소속(`memberships`), 기관 전환
 
    Supabase CLI를 쓴다면 `supabase link --project-ref <ref>` 후 `supabase db push`로 한 번에 적용해도 됩니다.
-3. **Authentication > URL Configuration**에서 Site URL을 앱 주소로 설정합니다 (로컬 `http://localhost:3000`, 배포 후 Vercel 주소).
-4. **Project Settings > API**에서 Project URL, `anon` 키, `service_role` 키를 확인합니다.
+3. **Authentication > URL Configuration**에서 Site URL을 앱 주소로 설정합니다 (로컬 `http://localhost:3000`, 배포 후 Vercel 주소). 로컬과 배포 주소를 함께 쓰려면 **Redirect URLs**에 `http://localhost:3000/**`와 배포 주소 `/**`를 추가합니다 (카카오 로그인 후 돌아오는 `/auth/callback`).
+4. **Authentication > Sign In / Providers > Email**에서 **Confirm email을 끕니다.** 강사와 기관은 가입 즉시 로그인되고, 시스템 관리자의 기관 배정·승인을 거쳐야 기능을 쓸 수 있습니다.
+5. **Project Settings > API**에서 Project URL, `anon` 키, `service_role` 키를 확인합니다.
+
+### 카카오 로그인 설정
+
+1. [Kakao Developers](https://developers.kakao.com)에서 애플리케이션을 만듭니다.
+2. **카카오 로그인**을 활성화하고 Redirect URI에 `https://<project-ref>.supabase.co/auth/v1/callback`을 등록합니다.
+3. **동의항목**에서 닉네임과 카카오계정(이메일)을 설정합니다. 이메일 동의항목은 비즈 앱(개인 개발자 비즈 앱 포함)으로 전환해야 쓸 수 있습니다.
+4. **보안**에서 Client Secret을 만들고 활성화합니다.
+5. Supabase **Authentication > Sign In / Providers > Kakao**를 켜고 REST API 키(Client ID)와 Client Secret을 넣습니다. 이메일을 받지 못하는 경우 **Allow users without an email**을 켭니다.
+
+처음 카카오로 들어온 사람은 소속 없는 강사 계정이 되고(가입 트리거), 시스템 관리자가 `/admin/users`에서 기관을 배정합니다. 로컬 모드에서는 카카오 로그인을 쓸 수 없습니다.
 
 ### 시스템 관리자 만들기 (최초 1회)
 
@@ -92,7 +105,7 @@ cp .env.example .env.local   # Windows PowerShell: Copy-Item .env.example .env.l
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL | 브라우저 공개 |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `anon` 키 | 브라우저 공개 (RLS로 보호) |
-| `SUPABASE_SERVICE_ROLE_KEY` | `service_role` 키 | **서버 전용. 절대 `NEXT_PUBLIC_`을 붙이지 않습니다.** 담당자 계정 생성·데모 데이터에만 사용 |
+| `SUPABASE_SERVICE_ROLE_KEY` | `service_role` 키 | **서버 전용. 절대 `NEXT_PUBLIC_`을 붙이지 않습니다.** 비밀번호 초기화·데모 데이터에만 사용 |
 | `ALLOW_DRAFT_STANDARDS` | 개발 `true` / 운영 `false` | 전문가 승인 전 기준·규칙·콘텐츠 사용 여부 |
 | `DEMO_PASSWORD` | (선택) | 데모 계정 비밀번호 |
 
@@ -111,7 +124,11 @@ npm run seed:demo
 ## 3. 사용 흐름
 
 1. 기관 담당자가 `/signup`에서 **기관 가입 신청** → 시스템 관리자가 `/admin/organizations`에서 승인
-2. 기관 관리자: `/organization`에서 담당자 계정 등록, 로고 업로드
+2. 강사가 `/signup/instructor`에서 **카카오 또는 이메일로 가입** → 시스템 관리자가 `/admin/users`에서 파견 기관과 권한(기관 담당자·기관 관리자)을 배정
+   - 한 강사를 여러 기관에 배정할 수 있습니다. 강사는 사이드바의 기관 선택으로 작업 기관을 바꾸며, 화면에는 지금 기관의 데이터만 보입니다.
+   - 비밀번호 찾기 기능은 없습니다. 시스템 관리자가 `/admin/users`에서 새 비밀번호를 입력하거나 임시 비밀번호를 만들어 초기화합니다 (이메일 가입 계정만).
+   - 계정 비활성화, 소속 해제·권한 변경도 시스템 관리자만 합니다. 기관 관리자는 `/organization`에서 소속 강사 목록만 봅니다.
+3. 기관 관리자: `/organization`에서 기관 정보 수정, 로고 업로드
 3. 담당자: 회원 등록 → 개인정보·민감정보 동의 기록 → 건강정보 입력
 4. 평가 입력 (MoCA/CIST, 악력, 5회 의자 일어서기, 4m 보행, TUG, SPPB 균형, 이중과제) → 자동 계산·분석 (기능 유형 A–D, 관리 우선순위, 안전 플래그)
    - MoCA는 **평가지 사진 OCR**로 영역별 점수·총점을 채울 수 있습니다 (아래 "MoCA 평가지 OCR" 참고).
@@ -189,7 +206,8 @@ tests             골든 테스트, PDF 테스트
 - 모든 기관 데이터는 RLS로 소속 기관에만 보이며, 시스템 관리자도 기관의 회원·건강정보는 볼 수 없습니다.
 - 건강정보는 서버에서만 조회하고 조회·출력·내보내기를 `audit_logs`에 남깁니다. 데이터 변경은 트리거가 기록합니다.
 - 민감정보 동의가 없으면 건강정보·평가를 저장할 수 없습니다 (DB 정책).
-- `service_role` 키는 `app/(app)/organization/actions.ts`(담당자 계정 생성)와 `scripts/seed-demo.ts`에서만 사용합니다.
+- `service_role` 키는 `app/(app)/admin/users/actions.ts`(비밀번호 초기화), `lib/data/accounts.ts`(로그인 방식 조회), `scripts/seed-demo.ts`에서만 사용합니다.
+- 소속(`memberships`) 배정·변경은 RLS로 시스템 관리자만 허용합니다. 작업 기관 전환은 `switch_organization()` 함수로만 하며, 활성 소속이 있는 기관으로만 바꿀 수 있습니다.
 
 ## 8. MVP 범위와 남은 일
 

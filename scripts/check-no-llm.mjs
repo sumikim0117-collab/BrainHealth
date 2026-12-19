@@ -14,7 +14,7 @@ const errors = [];
 
 const BANNED_PACKAGES = [/^openai$/, /^@anthropic-ai\//, /^@google\/generative-ai$/, /^@google\/genai$/, /^langchain/, /^@langchain\//, /^cohere-ai$/, /^@mistralai\//, /^ai$/, /^@ai-sdk\//, /^ollama$/];
 const BANNED_TEXT = [/api\.openai\.com/i, /OPENAI_API_KEY/, /ANTHROPIC_API_KEY/, /generativelanguage\.googleapis\.com/, /GEMINI_API_KEY/];
-const ADMIN_ALLOWED = [join("app", "(app)", "organization", "actions.ts")];
+const ADMIN_ALLOWED = [join("app", "(app)", "admin", "users", "actions.ts"), join("lib", "data", "accounts.ts")];
 
 // 1-a. 의존성
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));

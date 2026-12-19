@@ -53,7 +53,7 @@ export default async function NewAssessmentPage({
   const [{ data: pres }, { data: programs }, staff] = await Promise.all([
     db.from("assessment_sessions").select("id, assessed_at").eq("member_id", memberId).eq("session_type", "pre").order("assessed_at", { ascending: false }),
     db.from("program_members").select("programs(id, name)").eq("member_id", memberId),
-    getOrgStaff(db),
+    getOrgStaff(db, ctx.org.id),
   ]);
   const today = new Date().toISOString().slice(0, 10);
   const defaultType = type === "mid" || type === "post" ? type : (pres ?? []).length ? "post" : "pre";

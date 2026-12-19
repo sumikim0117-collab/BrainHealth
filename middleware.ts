@@ -4,7 +4,8 @@ import { isLocalMode } from "@/lib/env";
 
 // /api/version: 열려 있는 화면(로그인 화면 포함)이 새 배포를 확인하는 곳. 버전 정보만 있다.
 // /sw.js, /manifest.webmanifest: 설치형 앱(PWA) 파일. 로그인 전에도 받아야 한다.
-const PUBLIC_PATHS = ["/login", "/signup", "/api/version", "/sw.js", "/manifest.webmanifest"];
+// /auth/callback: 카카오 로그인 후 돌아오는 곳 (세션을 여기서 만든다)
+const PUBLIC_PATHS = ["/login", "/signup", "/auth/callback", "/api/version", "/sw.js", "/manifest.webmanifest"];
 
 export async function middleware(request: NextRequest) {
   // 로컬 모드 (DB 연동 전 임시): 세션 쿠키가 없으면 로그인으로. 쿠키 검증은 서버(getContext)에서 한다.

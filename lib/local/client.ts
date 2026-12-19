@@ -5,8 +5,9 @@ import "server-only";
  *  - from(): select(관계 임베딩·count 포함)/insert/update/upsert/delete, eq·neq·in·gt·gte·lt·lte·is·not·or·ilike,
  *            order·limit·single·maybeSingle
  *  - RLS 정책 (supabase/migrations/20261205000002_security.sql 와 같은 규칙), 유니크 제약, 감사로그·가입 트리거
- *  - rpc("log_access"), storage(org-assets) upload/download
- *  - auth: signInWithPassword, signUp, signOut, getUser, admin.createUser/deleteUser (쿠키 세션)
+ *  - rpc("log_access", "switch_organization"), storage(org-assets) upload/download
+ *  - auth: signInWithPassword, signUp, signOut, getUser, admin.createUser/deleteUser/listUsers/updateUserById (쿠키 세션)
+ *    카카오 로그인(signInWithOAuth)은 지원하지 않는다
  */
 import { createHmac, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -45,23 +46,57 @@ interface Perm {
 
 function perm(db: StoreData, a: Auth): Perm {
   const u = a.uid ? db.tables.users.find((r) => r.id === a.uid) : undefined;
-  const role = u && u.active ? (u.role as string) : null;
   const org = u?.organization_id ? db.tables.organizations.find((o) => o.id === u.organization_id) : undefined;
+  // 현재 기관의 활성 소속 (app_current_org_id / app_current_role)
+  const m = u?.organization_id
+    ? db.tables.memberships.find((r) => r.user_id === u.id && r.organization_id === u.organization_id && r.active)
+    : undefined;
+  const role = !u || !u.active ? null : u.role === "system_admin" ? "system_admin" : ((m?.role as string) ?? null);
   return {
     admin: a.admin,
     uid: a.uid,
     role,
     isSys: role === "system_admin",
     userOrg: (u?.organization_id as string) ?? null,
-    currentOrg: u && u.active && org?.status === "approved" && (role === "org_admin" || role === "staff") ? (org.id as string) : null,
+    currentOrg: u && u.active && m && org?.status === "approved" && (u.role === "org_admin" || u.role === "staff") ? (org.id as string) : null,
   };
+}
+
+/** 소속이 바뀌면 현재 기관·권한을 맞춘다 (sync_current_org) */
+function syncCurrentOrg(db: StoreData, userId: unknown) {
+  const u = db.tables.users.find((r) => r.id === userId);
+  if (!u || u.role === "system_admin") return;
+  let org = u.organization_id as string | null;
+  let role = (db.tables.memberships.find((r) => r.user_id === u.id && r.organization_id === org && r.active)?.role as string) ?? null;
+  if (role === null) {
+    const approved = (orgId: unknown) => db.tables.organizations.find((o) => o.id === orgId)?.status === "approved";
+    const next = db.tables.memberships
+      .filter((r) => r.user_id === u.id && r.active)
+      .sort((a, b) => Number(approved(b.organization_id)) - Number(approved(a.organization_id)) || String(a.created_at).localeCompare(String(b.created_at)))[0];
+    org = (next?.organization_id as string) ?? null;
+    role = (next?.role as string) ?? null;
+  }
+  const nextRole = role ?? "staff";
+  if (u.organization_id !== org || u.role !== nextRole) {
+    const old = clone(u);
+    u.organization_id = org;
+    u.role = nextRole;
+    u.updated_at = nowIso();
+    audit(db, { admin: true, uid: null }, "update", "users", old, u);
+  }
+}
+
+/** 쓰기 후 트리거 (memberships_sync) */
+function afterWrite(db: StoreData, table: string, rows: Row[]) {
+  if (table !== "memberships") return;
+  for (const id of new Set(rows.map((r) => r.user_id))) syncCurrentOrg(db, id);
 }
 
 const ORG_DATA = ["members", "health_profiles", "consents", "assessment_sessions", "assessment_results", "analysis_results", "exercise_plans", "exercise_plan_items", "programs", "program_members", "attendance", "exercise_logs", "reports"];
 const ORG_INSERT = ["members", "consents", "assessment_results", "analysis_results", "exercise_plans", "exercise_plan_items", "programs", "program_members", "attendance", "exercise_logs", "reports"];
 const ORG_DELETE = ["exercise_plan_items", "program_members", "attendance"];
 const MASTER = ["assessment_types", "reference_standards", "exercise_library", "recommendation_rules"];
-const AUDITED = ["organizations", "users", "members", "health_profiles", "consents", "assessment_sessions", "assessment_results", "exercise_plans", "exercise_plan_items", "programs", "program_members", "attendance", "exercise_logs", "reference_standards", "exercise_library", "recommendation_rules"];
+const AUDITED = ["organizations", "users", "memberships", "members", "health_profiles", "consents", "assessment_sessions", "assessment_results", "exercise_plans", "exercise_plan_items", "programs", "program_members", "attendance", "exercise_logs", "reference_standards", "exercise_library", "recommendation_rules"];
 
 function hasSensitiveConsent(db: StoreData, memberId: unknown) {
   const latest = db.tables.consents
@@ -75,8 +110,17 @@ const inOrg = (p: Perm, r: Row) => p.currentOrg !== null && r.organization_id ==
 function canSelect(db: StoreData, p: Perm, t: string, r: Row): boolean {
   if (p.admin) return true;
   if (!p.uid) return false;
-  if (t === "organizations") return r.id === p.userOrg || p.isSys;
-  if (t === "users") return r.id === p.uid || (p.currentOrg !== null && r.organization_id === p.currentOrg) || p.isSys;
+  if (t === "organizations") {
+    return r.id === p.userOrg || p.isSys || db.tables.memberships.some((m) => m.user_id === p.uid && m.organization_id === r.id && m.active);
+  }
+  if (t === "users") {
+    return (
+      r.id === p.uid ||
+      p.isSys ||
+      (p.currentOrg !== null && db.tables.memberships.some((m) => m.user_id === r.id && m.organization_id === p.currentOrg))
+    );
+  }
+  if (t === "memberships") return r.user_id === p.uid || inOrg(p, r) || p.isSys;
   if (ORG_DATA.includes(t)) return inOrg(p, r);
   if (MASTER.includes(t)) return true;
   if (t === "audit_logs") return (inOrg(p, r) && p.role === "org_admin") || (p.isSys && r.organization_id === null);
@@ -86,19 +130,19 @@ function canUpdateUsing(p: Perm, t: string, r: Row): boolean {
   if (p.admin) return true;
   if (!p.uid) return false;
   if (t === "organizations") return (r.id === p.currentOrg && p.role === "org_admin") || p.isSys;
-  if (t === "users") return inOrg(p, r) && p.role === "org_admin";
+  if (t === "users" || t === "memberships") return p.isSys;
   if (ORG_DATA.includes(t)) return inOrg(p, r);
   if (MASTER.includes(t)) return p.isSys;
   return false;
 }
 function canUpdateCheck(p: Perm, t: string, r: Row): boolean {
   if (p.admin) return true;
-  if (t === "users") return inOrg(p, r) && (r.role === "org_admin" || r.role === "staff");
   return canUpdateUsing(p, t, r);
 }
 function canInsert(db: StoreData, p: Perm, t: string, r: Row): boolean {
   if (p.admin) return true;
   if (!p.uid) return false;
+  if (t === "memberships") return p.isSys;
   if (ORG_INSERT.includes(t)) return inOrg(p, r);
   if (t === "health_profiles" || t === "assessment_sessions") return inOrg(p, r) && hasSensitiveConsent(db, r.member_id);
   if (MASTER.includes(t)) return p.isSys;
@@ -106,6 +150,7 @@ function canInsert(db: StoreData, p: Perm, t: string, r: Row): boolean {
 }
 function canDelete(p: Perm, t: string, r: Row): boolean {
   if (p.admin) return true;
+  if (t === "memberships") return p.isSys;
   return ORG_DELETE.includes(t) && inOrg(p, r);
 }
 
@@ -119,6 +164,7 @@ const UNIQUES: Record<string, { cols: string[]; where?: (r: Row) => boolean }[]>
   exercise_library: [{ cols: ["exercise_code"] }],
   program_members: [{ cols: ["program_id", "member_id"] }],
   attendance: [{ cols: ["program_member_id", "session_date"] }],
+  memberships: [{ cols: ["user_id", "organization_id"] }],
 };
 
 function uniqueViolation(table: Table, rows: Row[], candidate: Row, self?: Row): string | null {
@@ -431,6 +477,7 @@ class LocalQuery implements PromiseLike<Result> {
         affected = rows.filter((r) => canDelete(p, this.table, r) && this.filters.every((f) => f(r)));
         db.tables[this.table] = rows.filter((r) => !affected.includes(r));
         for (const r of affected) audit(db, this.auth, "delete", this.table, r, null);
+        afterWrite(db, this.table, affected);
         if (affected.length) persist();
       }
 
@@ -487,6 +534,13 @@ class LocalQuery implements PromiseLike<Result> {
       }
       const d = withDefaults(table, clone(input));
       if ("error" in d) return { error: err(d.error, "PGRST204") };
+      // generated always as identity (audit_logs.id): 저장소 일련번호 사용
+      for (const c of table.columns) {
+        if (c.identity) {
+          db.seq[this.table] = (db.seq[this.table] ?? 0) + 1;
+          d.row[c.name] = db.seq[this.table];
+        }
+      }
       if (!canInsert(db, p, this.table, d.row)) return { error: err(`new row violates row-level security policy for table "${this.table}"`, "42501") };
       const dup = uniqueViolation(table, [...rows, ...toInsert], d.row);
       if (dup) return { error: err(dup, "23505") };
@@ -503,6 +557,7 @@ class LocalQuery implements PromiseLike<Result> {
       audit(db, this.auth, "insert", this.table, null, r);
       result.push(r);
     }
+    afterWrite(db, this.table, result);
     if (result.length) persist();
     return { rows: result };
   }
@@ -531,6 +586,7 @@ class LocalQuery implements PromiseLike<Result> {
       Object.assign(target, next);
       audit(db, this.auth, "update", this.table, old, target);
     }
+    afterWrite(db, this.table, plans.map((x) => x.target));
     if (plans.length) persist();
     return { rows: plans.map((x) => x.target) };
   }
@@ -575,7 +631,16 @@ function sign(secret: string, uid: string) {
 }
 
 function publicUser(u: { id: string; email: string; user_metadata: Row; created_at: string }) {
-  return { id: u.id, email: u.email, user_metadata: u.user_metadata, app_metadata: {}, aud: "authenticated", role: "authenticated", created_at: u.created_at };
+  return {
+    id: u.id,
+    email: u.email,
+    user_metadata: u.user_metadata,
+    app_metadata: { provider: "email", providers: ["email"] },
+    identities: [{ provider: "email" }],
+    aud: "authenticated",
+    role: "authenticated",
+    created_at: u.created_at,
+  };
 }
 
 const AUTH_ERR = (message: string, code = "invalid_credentials") => ({ message, code, status: 400, name: "AuthApiError" });
@@ -613,10 +678,20 @@ function makeClient(auth: Auth, cookies?: CookieJar) {
         db.tables.organizations.push(org.row);
         audit(db, { admin: true, uid: null }, "insert", "organizations", null, org.row);
         const usr = withDefaults(schema.users, { id: u.id, organization_id: org.row.id, role: "org_admin", name: String(meta.user_name || e).slice(0, 100), email: e });
-        if ("row" in usr) {
+        const mem = withDefaults(schema.memberships, { user_id: u.id, organization_id: org.row.id, role: "org_admin" });
+        if ("row" in usr && "row" in mem) {
           db.tables.users.push(usr.row);
           audit(db, { admin: true, uid: null }, "insert", "users", null, usr.row);
+          db.tables.memberships.push(mem.row);
+          audit(db, { admin: true, uid: null }, "insert", "memberships", null, mem.row);
         }
+      }
+    } else if (meta.signup_kind === "instructor") {
+      // 소속 없는 강사 계정: 시스템 관리자가 기관을 배정한다
+      const usr = withDefaults(getSchema().users, { id: u.id, organization_id: null, role: "staff", name: String(meta.user_name || e).slice(0, 100), email: e });
+      if ("row" in usr) {
+        db.tables.users.push(usr.row);
+        audit(db, { admin: true, uid: null }, "insert", "users", null, usr.row);
       }
     }
     persist();
@@ -626,6 +701,19 @@ function makeClient(auth: Auth, cookies?: CookieJar) {
   return {
     from: (table: string) => new LocalQuery(auth, table),
     async rpc(fn: string, args: Row) {
+      if (fn === "switch_organization") {
+        const db = await getStore();
+        const u = db.tables.users.find((r) => r.id === auth.uid);
+        const m = db.tables.memberships.find((r) => r.user_id === auth.uid && r.organization_id === args.p_org && r.active);
+        if (!u || !u.active || !m) return { data: null, error: err("소속되지 않은 기관입니다", "P0001") };
+        const old = clone(u);
+        u.organization_id = m.organization_id;
+        u.role = m.role;
+        u.updated_at = nowIso();
+        audit(db, auth, "update", "users", old, u);
+        persist();
+        return { data: null, error: null };
+      }
       if (fn !== "log_access") return { data: null, error: err(`function ${fn} does not exist`, "42883") };
       if (!["select", "print", "export", "approve"].includes(String(args.p_action))) return { data: null, error: err(`invalid audit action ${args.p_action}`, "P0001") };
       const db = await getStore();
@@ -659,7 +747,27 @@ function makeClient(auth: Auth, cookies?: CookieJar) {
         setSession("", null);
         return { error: null };
       },
+      async signInWithOAuth() {
+        return { data: { provider: null, url: null }, error: AUTH_ERR("로컬 모드에서는 카카오 로그인을 사용할 수 없습니다.", "provider_disabled") };
+      },
+      async exchangeCodeForSession() {
+        return { data: { user: null, session: null }, error: AUTH_ERR("로컬 모드에서는 카카오 로그인을 사용할 수 없습니다.", "provider_disabled") };
+      },
       admin: {
+        async listUsers() {
+          if (!auth.admin) return { data: { users: [] }, error: AUTH_ERR("User not allowed", "not_admin") };
+          const db = await getStore();
+          return { data: { users: db.auth_users.map(publicUser) }, error: null };
+        },
+        async updateUserById(id: string, attrs: { password?: string }) {
+          if (!auth.admin) return { data: { user: null }, error: AUTH_ERR("User not allowed", "not_admin") };
+          const db = await getStore();
+          const u = db.auth_users.find((x) => x.id === id);
+          if (!u) return { data: { user: null }, error: AUTH_ERR("User not found", "user_not_found") };
+          if (attrs.password) u.password_hash = hashPassword(attrs.password);
+          persist();
+          return { data: { user: publicUser(u) }, error: null };
+        },
         async createUser({ email, password }: { email: string; password: string; email_confirm?: boolean }) {
           if (!auth.admin) return { data: { user: null }, error: AUTH_ERR("User not allowed", "not_admin") };
           const { user, error } = await createAuthUser(email, password, {});
@@ -670,6 +778,7 @@ function makeClient(auth: Auth, cookies?: CookieJar) {
           const db = await getStore();
           db.auth_users = db.auth_users.filter((u) => u.id !== id);
           db.tables.users = db.tables.users.filter((u) => u.id !== id);
+          db.tables.memberships = db.tables.memberships.filter((m) => m.user_id !== id);
           persist();
           return { data: null, error: null };
         },

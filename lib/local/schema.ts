@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * 로컬 모드(LOCAL_MODE=true) 전용: supabase/migrations 의 SQL을 읽어
+ * 로컬 모드(LOCAL_MODE=true) 전용: supabase/migrations 의 SQL(테이블 정의·마스터 데이터)을 읽어
  * 테이블 컬럼·기본값·외래키와 마스터 데이터를 얻는다. DB 연동 전 임시 실행용.
  */
 import { randomUUID } from "node:crypto";
@@ -31,7 +31,8 @@ let cached: Record<string, Table> | null = null;
 
 export function getSchema(): Record<string, Table> {
   if (cached) return cached;
-  const sql = readSql("20261205000001_init_schema.sql");
+  // 테이블을 만드는 마이그레이션 (memberships: 강사 여러 기관 소속)
+  const sql = ["20261205000001_init_schema.sql", "20261219000005_memberships.sql"].map(readSql).join("\n");
   const tables: Record<string, Table> = {};
   for (const m of sql.matchAll(/create table public\.(\w+) \(([\s\S]*?)\n\);/g)) {
     const columns: Column[] = [];

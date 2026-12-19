@@ -1,18 +1,25 @@
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { Badge, Card, Field, PageHeader } from "@/components/ui";
+import { Badge, Card, Empty, Field, PageHeader } from "@/components/ui";
 import { requireOrgAdmin } from "@/lib/auth/context";
 import { ORG_TYPE_LABELS, ROLE_LABELS } from "@/lib/labels";
-import { createStaffAction, updateOrgAction, updateStaffAction, uploadLogoAction } from "./actions";
+import { updateOrgAction, uploadLogoAction } from "./actions";
+
+type StaffRow = { user_id: string; role: "org_admin" | "staff"; active: boolean; users: { name: string; email: string | null; active: boolean } | null };
 
 export default async function OrganizationPage() {
   const ctx = await requireOrgAdmin();
-  const { data: users } = await ctx.supabase.from("users").select("id, name, email, role, active, created_at").order("created_at");
   const org = ctx.org;
+  const { data } = await ctx.supabase
+    .from("memberships")
+    .select("user_id, role, active, users(name, email, active)")
+    .eq("organization_id", org.id)
+    .order("created_at");
+  const staff = (data ?? []) as unknown as StaffRow[];
 
   return (
     <>
-      <PageHeader title="기관 관리" description="기관 정보와 담당자 계정 (ORG-004~006)" />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <PageHeader title="기관 관리" description="기관 정보와 소속 강사 (ORG-004~006)" />
+      <div className="grid gap-4">
         <Card title="기관 정보">
           <ActionForm action={updateOrgAction} className="space-y-3">
             <Field label="기관명">
@@ -43,62 +50,40 @@ export default async function OrganizationPage() {
           </ActionForm>
         </Card>
 
-        <Card title="담당자 계정 등록">
-          <ActionForm action={createStaffAction} className="space-y-3" resetOnSuccess>
-            <Field label="이름">
-              <input name="name" required className="input" />
-            </Field>
-            <Field label="이메일 (로그인 ID)">
-              <input name="email" type="email" required className="input" autoComplete="off" />
-            </Field>
-            <Field label="권한">
-              <select name="role" defaultValue="staff" className="input">
-                <option value="staff">기관 담당자</option>
-                <option value="org_admin">기관 관리자</option>
-              </select>
-            </Field>
-            <Field label="초기 비밀번호" hint="10자 이상, 영문자와 숫자 포함">
-              <input name="password" type="password" required className="input" autoComplete="new-password" />
-            </Field>
-            <SubmitButton>계정 생성</SubmitButton>
-          </ActionForm>
-        </Card>
       </div>
 
-      <Card title={`계정 목록 (${(users ?? []).length})`} className="mt-4">
-        <div className="overflow-x-auto">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>이름</th>
-                <th>이메일</th>
-                <th>권한·상태</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(users ?? []).map((u) => (
-                <tr key={u.id}>
-                  <td>
-                    {u.name} {u.id === ctx.userId && <Badge tone="brand">본인</Badge>}
-                  </td>
-                  <td>{u.email}</td>
-                  <td>
-                    <ActionForm action={updateStaffAction.bind(null, u.id)} className="flex flex-wrap items-center gap-2">
-                      <select name="role" defaultValue={u.role} className="input !w-36 !min-h-8 !py-1 text-xs" aria-label="권한">
-                        <option value="staff">{ROLE_LABELS.staff}</option>
-                        <option value="org_admin">{ROLE_LABELS.org_admin}</option>
-                      </select>
-                      <label className="flex items-center gap-1 text-xs">
-                        <input type="checkbox" name="active" defaultChecked={u.active} className="h-4 w-4" /> 활성
-                      </label>
-                      <SubmitButton className="btn-secondary btn-sm">변경</SubmitButton>
-                    </ActionForm>
-                  </td>
+      <Card title={`소속 강사·관리자 (${staff.length})`} className="mt-4">
+        <p className="mb-3 text-sm text-slate-500">
+          강사는 직접 회원가입(이메일·카카오)하고, 시스템 관리자가 기관에 배정합니다. 배정·권한 변경·비밀번호 초기화는 시스템 관리자에게 요청하세요.
+        </p>
+        {staff.length === 0 ? (
+          <Empty>배정된 강사가 없습니다.</Empty>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th>이름</th>
+                  <th>이메일</th>
+                  <th>권한</th>
+                  <th>상태</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {staff.map((s) => (
+                  <tr key={s.user_id}>
+                    <td>
+                      {s.users?.name ?? "—"} {s.user_id === ctx.userId && <Badge tone="brand">본인</Badge>}
+                    </td>
+                    <td>{s.users?.email || "—"}</td>
+                    <td>{ROLE_LABELS[s.role]}</td>
+                    <td>{s.active && s.users?.active !== false ? <Badge tone="green">활성</Badge> : <Badge tone="gray">비활성</Badge>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
     </>
   );

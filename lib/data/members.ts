@@ -80,7 +80,11 @@ export function toHealthInput(h: HealthProfileRow | null): HealthInput | null {
   };
 }
 
-export async function getOrgStaff(db: DB) {
-  const { data } = await db.from("users").select("id, name, role, active").eq("active", true).order("name");
-  return (data ?? []) as { id: string; name: string; role: string; active: boolean }[];
+/** 현재 기관에 활성 소속된 강사·관리자 (담당자 선택 목록) */
+export async function getOrgStaff(db: DB, orgId: string) {
+  const { data } = await db.from("memberships").select("role, users(id, name, active)").eq("organization_id", orgId).eq("active", true);
+  return ((data ?? []) as unknown as { role: string; users: { id: string; name: string; active: boolean } | null }[])
+    .filter((m) => m.users?.active)
+    .map((m) => ({ id: m.users!.id, name: m.users!.name, role: m.role, active: true }))
+    .sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }

@@ -85,6 +85,7 @@ async function init(): Promise<StoreData> {
   if (existsSync(DB_FILE)) {
     const data = JSON.parse(readFileSync(DB_FILE, "utf8")) as StoreData;
     g.__bhLocal = { data, batch: 0 };
+    if (upgrade(data)) persist();
     return data;
   }
   const schema = getSchema();
@@ -121,6 +122,32 @@ async function init(): Promise<StoreData> {
   persist();
   console.log(`[local] 로컬 데이터 생성: ${DB_FILE}`);
   return data;
+}
+
+/**
+ * 이전에 만든 저장소 파일을 새 스키마에 맞춘다 (마이그레이션과 같은 처리).
+ * - 새 테이블 추가
+ * - memberships: 기존 기관 사용자의 소속을 옮긴다 (20261219000005_memberships.sql)
+ */
+function upgrade(data: StoreData): boolean {
+  const schema = getSchema();
+  let changed = false;
+  for (const t of Object.keys(schema)) {
+    if (!data.tables[t]) {
+      data.tables[t] = [];
+      changed = true;
+    }
+  }
+  if (data.tables.memberships.length === 0) {
+    for (const u of data.tables.users) {
+      if ((u.role === "org_admin" || u.role === "staff") && u.organization_id) {
+        const m = withDefaults(schema.memberships, { user_id: u.id, organization_id: u.organization_id, role: u.role });
+        if ("row" in m) data.tables.memberships.push(m.row);
+        changed = true;
+      }
+    }
+  }
+  return changed;
 }
 
 /** 여러 쓰기를 한 번의 파일 저장으로 묶는다 */

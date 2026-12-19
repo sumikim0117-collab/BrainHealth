@@ -10,7 +10,15 @@ export default async function AdminOrganizationsPage({ searchParams }: { searchP
   const { status = "pending" } = await searchParams;
   let q = ctx.supabase.from("organizations").select("id, name, org_type, address, phone, status, created_at, approved_at").order("created_at", { ascending: false });
   if (status) q = q.eq("status", status);
-  const [{ data: orgs }, { data: admins }] = await Promise.all([q, ctx.supabase.from("users").select("organization_id, name, email").eq("role", "org_admin")]);
+  const [{ data: orgs }, { data: adminRows }] = await Promise.all([
+    q,
+    ctx.supabase.from("memberships").select("organization_id, users(name, email)").eq("role", "org_admin").order("created_at"),
+  ]);
+  const admins = ((adminRows ?? []) as unknown as { organization_id: string; users: { name: string; email: string | null } | null }[]).map((a) => ({
+    organization_id: a.organization_id,
+    name: a.users?.name ?? "—",
+    email: a.users?.email ?? "",
+  }));
 
   return (
     <>

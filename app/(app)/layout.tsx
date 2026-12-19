@@ -6,7 +6,7 @@ import { InstallAppButton } from "@/components/pwa";
 import { getContext } from "@/lib/auth/context";
 import { allowDraft } from "@/lib/env";
 import { ROLE_LABELS } from "@/lib/labels";
-import { logoutAction } from "../(auth)/actions";
+import { logoutAction, switchOrgAction } from "../(auth)/actions";
 
 const ORG_NAV: NavItem[] = [
   { href: "/", label: "대시보드", icon: "dashboard" },
@@ -23,6 +23,7 @@ const ORG_ADMIN_NAV: NavItem[] = [
 ];
 const SYSTEM_NAV: NavItem[] = [
   { href: "/admin/organizations", label: "기관 승인", icon: "building" },
+  { href: "/admin/users", label: "계정·소속 관리", icon: "users" },
   { href: "/admin/standards", label: "평가 기준 DB", icon: "database" },
   { href: "/admin/exercises", label: "운동 콘텐츠 DB", icon: "book" },
   { href: "/admin/rules", label: "추천 규칙", icon: "rules" },
@@ -35,6 +36,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!isSystem && (!ctx.role || ctx.org?.status !== "approved")) redirect("/pending");
 
   const items = isSystem ? SYSTEM_NAV : ctx.role === "org_admin" ? [...ORG_NAV, ...ORG_ADMIN_NAV] : ORG_NAV;
+  // 여러 기관에 소속된 강사: 작업 기관 전환
+  const switchable = isSystem ? [] : ctx.memberships.filter((m) => m.org_status === "approved");
 
   return (
     <div className="min-h-screen lg:flex">
@@ -57,6 +60,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </form>
           </div>
         </div>
+        {switchable.length > 1 && (
+          <form action={switchOrgAction} className="mb-3 flex gap-2 lg:mx-2 lg:mb-4">
+            <select name="organization_id" defaultValue={ctx.org?.id} className="input !min-h-8 !py-1 text-xs" aria-label="작업 기관">
+              {switchable.map((m) => (
+                <option key={m.organization_id} value={m.organization_id}>
+                  {m.org_name}
+                </option>
+              ))}
+            </select>
+            <button className="btn-secondary btn-sm shrink-0">전환</button>
+          </form>
+        )}
         {allowDraft() && (
           <p className="mb-3 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-900 lg:mx-2 lg:mb-4" title="전문가 승인 전(초안) 평가 기준·추천 규칙·운동 콘텐츠를 사용 중입니다.">
             개발 모드 · 초안 기준 사용

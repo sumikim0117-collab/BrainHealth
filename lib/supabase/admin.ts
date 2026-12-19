@@ -6,7 +6,8 @@ import { createLocalAdminClient } from "@/lib/local/client";
 /**
  * service_role 클라이언트: RLS를 무시한다.
  * 허용된 사용처 (scripts/check-no-llm.mjs 가 import 위치를 검사한다):
- *   - app/(app)/organization/actions.ts : 기관 관리자가 담당자 계정 생성 (ORG-004)
+ *   - app/(app)/admin/users/actions.ts : 시스템 관리자의 비밀번호 초기화
+ *   - lib/data/accounts.ts             : 시스템 관리자 화면의 로그인 방식(이메일·카카오) 조회
  * 그 밖의 코드에서는 절대 사용하지 않는다.
  * LOCAL_MODE=true 이면 로컬 저장소용 관리자 클라이언트를 돌려준다 (DB 연동 전 임시).
  */

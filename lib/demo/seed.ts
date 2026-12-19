@@ -186,6 +186,13 @@ export async function seedDemo(db: DemoDb, opts: { password: string; log?: (msg:
     ]),
     "사용자 생성",
   );
+  await must(
+    db.from("memberships").insert([
+      { user_id: adminId, organization_id: orgId, role: "org_admin" },
+      { user_id: staffId, organization_id: orgId, role: "staff" },
+    ]),
+    "기관 소속 생성",
+  );
 
   const program = (await must(
     db.from("programs").insert({ organization_id: orgId, name: PROGRAM.name, start_date: PROGRAM.start, end_date: PROGRAM.end, staff_id: staffId, status: "completed", created_by: staffId }).select("id").single(),

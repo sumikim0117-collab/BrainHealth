@@ -9,7 +9,7 @@ import { MemberFields } from "../../fields";
 export default async function EditMemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const ctx = await requireOrgUser();
-  const [member, staff] = await Promise.all([getMember(ctx.supabase, id), getOrgStaff(ctx.supabase)]);
+  const [member, staff] = await Promise.all([getMember(ctx.supabase, id), getOrgStaff(ctx.supabase, ctx.org.id)]);
   if (!member) notFound();
   return (
     <>
